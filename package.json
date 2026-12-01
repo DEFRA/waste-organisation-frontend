@@ -126,14 +126,14 @@
         "globby": {
           "glob": {
             "minimatch": {
-              "brace-expansion": "5.0.9"
+              "brace-expansion": "5.0.12"
             }
           }
         },
         "rimraf": {
           "glob": {
             "minimatch": {
-              "brace-expansion": "5.0.9"
+              "brace-expansion": "5.0.12"
             }
           }
         }
@@ -141,24 +141,20 @@
     },
     "npm-run-all": {
       "minimatch": {
-        "brace-expansion": "5.0.9"
-      }
+        "brace-expansion": "5.0.12"
+      },
+      "cross-spawn": "6.0.7"
     },
     "neostandard": {
       "eslint-plugin-import-x": {
         "minimatch": {
-          "brace-expansion": "5.0.9"
+          "brace-expansion": "5.0.12"
         }
-      }
-    },
-    "eslint": {
-      "minimatch": {
-        "brace-expansion": "5.0.9"
       }
     },
     "nodemon": {
       "minimatch": {
-        "brace-expansion": "5.0.9"
+        "brace-expansion": "5.0.12"
       }
     },
     "nunjucks": {
