@@ -121,41 +121,8 @@
       "immutable": "5.1.9"
     },
     "fast-xml-parser": "5.7.3",
-    "clean-webpack-plugin": {
-      "del": {
-        "globby": {
-          "glob": {
-            "minimatch": {
-              "brace-expansion": "5.0.12"
-            }
-          }
-        },
-        "rimraf": {
-          "glob": {
-            "minimatch": {
-              "brace-expansion": "5.0.12"
-            }
-          }
-        }
-      }
-    },
     "npm-run-all": {
-      "minimatch": {
-        "brace-expansion": "5.0.12"
-      },
       "cross-spawn": "6.0.7"
-    },
-    "neostandard": {
-      "eslint-plugin-import-x": {
-        "minimatch": {
-          "brace-expansion": "5.0.12"
-        }
-      }
-    },
-    "nodemon": {
-      "minimatch": {
-        "brace-expansion": "5.0.12"
-      }
     },
     "nunjucks": {
       "chokidar": "4.0.3"
