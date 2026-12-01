@@ -46,6 +46,8 @@ export function context(request) {
       englishHref: languageToggleHref(request, 'en'),
       welshHref: languageToggleHref(request, 'cy')
     },
+    // CSRF token for forms' security-crumb field (see src/server/common/helpers/csrf.js).
+    crumb: request.plugins?.crumb,
     breadcrumbs: [],
     navigation: buildNavigation(request),
     getAssetPath(asset) {

@@ -43,6 +43,7 @@
         <h2 class="govuk-!-padding-top-4 govuk-heading-m">{{additionalCode.title}}</h2>
         <p class="govuk-body">{{additionalCode.content}}</p>
         <form method="POST" action="{{ createAction }}">
+          <input type="hidden" name="security-crumb" value="{{ crumb }}">
           {{ govukButton({
                text: additionalCode.action.additional,
                classes: "govuk-button--secondary",
@@ -51,6 +52,7 @@
         </form>
       {% else %}
         <form method="POST" action="{{ createAction }}">
+          <input type="hidden" name="security-crumb" value="{{ crumb }}">
           {{ govukButton({
                text: additionalCode.action.new,
                type: 'submit'

@@ -15,6 +15,7 @@ import { sessionCache } from './common/helpers/session-cache/session-cache.js'
 import { getCacheEngine } from './common/helpers/session-cache/cache-engine.js'
 import { secureContext } from '@defra/hapi-secure-context'
 import { contentSecurityPolicy } from './common/helpers/content-security-policy.js'
+import { csrf } from './common/helpers/csrf.js'
 
 export async function createServer(plugins) {
   const pluginList = Object.keys(plugins).map((key) => plugins[key])
@@ -77,7 +78,8 @@ export async function createServer(plugins) {
     Scooter,
     router, // Register all the controllers/routes defined in src/server/router.js
     sessionCache,
-    contentSecurityPolicy
+    contentSecurityPolicy,
+    csrf
   ])
 
   server.ext('onPreResponse', catchAll)

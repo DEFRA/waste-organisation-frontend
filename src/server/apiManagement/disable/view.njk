@@ -37,6 +37,7 @@
         }}
       {% endif %}
       <form action="{{ action.url }}" method="POST">
+        <input type="hidden" name="security-crumb" value="{{ crumb }}">
         {{
           govukRadios({
             name: "disable",

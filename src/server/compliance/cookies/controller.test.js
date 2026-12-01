@@ -74,9 +74,14 @@ describe('#cookiesController', () => {
     const tableRows = document.querySelectorAll(
       '.govuk-table__body .govuk-table__row'
     )
-    expect(tableRows).toHaveLength(3)
+    expect(tableRows).toHaveLength(4)
 
-    const cookieNames = ['userSession', 'session', 'bell-defraId']
+    const cookieNames = [
+      'userSession',
+      'session',
+      'bell-defraId',
+      'security-crumb'
+    ]
     cookieNames.forEach((cookieName) => {
       expect(payload).toEqual(expect.stringContaining(cookieName))
     })
@@ -98,7 +103,7 @@ describe('#cookiesController', () => {
       '.govuk-table__body .govuk-table__row'
     )
 
-    expect(tableRows).toHaveLength(4)
+    expect(tableRows).toHaveLength(5)
     expect(payload).toEqual(
       expect.stringContaining('Remembers your language choice')
     )

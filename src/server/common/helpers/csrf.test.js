@@ -1,0 +1,86 @@
+import { JSDOM } from 'jsdom'
+import { initialiseServer } from '../../../test-utils/initialise-server.js'
+import { withCrumb } from '../../../test-utils/csrf.js'
+import { paths, pathTo } from '../../../config/paths.js'
+import { statusCodes } from '../constants/status-codes.js'
+
+/* The UK permit question is an open route with a form, so needs no signed-in user. */
+describe('CSRF protection', () => {
+  let server
+
+  beforeAll(async () => {
+    server = await initialiseServer()
+  })
+
+  afterAll(async () => {
+    await server.stop({ timeout: 0 })
+  })
+
+  test('a form page sets the crumb cookie and puts the same crumb in the form', async () => {
+    const { result, headers } = await server.inject({
+      method: 'GET',
+      url: paths.ukPermit
+    })
+
+    const cookie = [headers['set-cookie']]
+      .flat()
+      .find((c) => c.startsWith('security-crumb='))
+    expect(cookie).toBeDefined()
+    expect(cookie).toContain('HttpOnly')
+
+    const { document } = new JSDOM(result).window
+    const field = document.querySelector('form input[name="security-crumb"]')
+    expect(field.value).toBe(
+      cookie.split(';')[0].slice('security-crumb='.length)
+    )
+  })
+
+  test('rejects a form post without a crumb', async () => {
+    const { statusCode } = await server.inject({
+      method: 'POST',
+      url: paths.ukPermit,
+      payload: { isPermit: 'no' }
+    })
+
+    expect(statusCode).toBe(statusCodes.forbidden)
+  })
+
+  test('rejects a form post whose crumb does not match the cookie', async () => {
+    const { statusCode } = await server.inject({
+      method: 'POST',
+      url: paths.ukPermit,
+      headers: { cookie: 'security-crumb=from-the-cookie' },
+      payload: { isPermit: 'no', 'security-crumb': 'something-else' }
+    })
+
+    expect(statusCode).toBe(statusCodes.forbidden)
+  })
+
+  test('accepts a form post with a matching crumb', async () => {
+    const { statusCode } = await server.inject(
+      withCrumb({
+        method: 'POST',
+        url: paths.ukPermit,
+        payload: { isPermit: 'no' }
+      })
+    )
+
+    expect(statusCode).toBe(statusCodes.found)
+  })
+
+  /*
+   * Exempt routes must leave the cookie alone: the sign-in callback runs in the
+   * user's browser, and a new cookie there would break forms open in other tabs.
+   */
+  test('an exempt route neither checks nor replaces the crumb cookie', async () => {
+    const { headers } = await server.inject({
+      method: 'POST',
+      url: pathTo(paths.spreadsheetUploadCallback, { organisationId: 'org-1' }),
+      headers: { cookie: 'security-crumb=existing' },
+      payload: {}
+    })
+
+    const cookies = [headers['set-cookie'] ?? []].flat()
+    expect(cookies.some((c) => c.startsWith('security-crumb='))).toBe(false)
+  })
+})

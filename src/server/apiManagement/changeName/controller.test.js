@@ -1,3 +1,4 @@
+import { withCrumb } from '../../../test-utils/csrf.js'
 import { expect, test, vi } from 'vitest'
 import {
   initialiseServer,
@@ -210,17 +211,19 @@ describe('apiChangeName', () => {
   describe('POST', () => {
     test('should redirect to api list and call update when valid name provided', async () => {
       const apiCode = faker.string.uuid()
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: pathTo(paths.apiChangeName, { apiCode }),
-        payload: {
-          name: 'New API Name'
-        },
-        auth: {
-          strategy: 'session',
-          credentials
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: pathTo(paths.apiChangeName, { apiCode }),
+          payload: {
+            name: 'New API Name'
+          },
+          auth: {
+            strategy: 'session',
+            credentials
+          }
+        })
+      )
 
       expect(headers.location).toBe(paths.apiList)
       expect(wreckPutMock).toHaveBeenCalled()
@@ -230,17 +233,19 @@ describe('apiChangeName', () => {
       const apiCode = faker.string.uuid()
       wreckPutMock.mockReturnValue(null)
 
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: pathTo(paths.apiChangeName, { apiCode }),
-        payload: {
-          name: 'New API Name'
-        },
-        auth: {
-          strategy: 'session',
-          credentials
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: pathTo(paths.apiChangeName, { apiCode }),
+          payload: {
+            name: 'New API Name'
+          },
+          auth: {
+            strategy: 'session',
+            credentials
+          }
+        })
+      )
 
       expect(headers.location).toBe(pathTo(paths.apiChangeName, { apiCode }))
     })
@@ -250,15 +255,17 @@ describe('apiChangeName', () => {
       async (payloadData) => {
         const apiCode = faker.string.uuid()
 
-        const { headers } = await server.inject({
-          method: 'POST',
-          url: pathTo(paths.apiChangeName, { apiCode }),
-          auth: {
-            strategy: 'session',
-            credentials
-          },
-          ...payloadData
-        })
+        const { headers } = await server.inject(
+          withCrumb({
+            method: 'POST',
+            url: pathTo(paths.apiChangeName, { apiCode }),
+            auth: {
+              strategy: 'session',
+              credentials
+            },
+            ...payloadData
+          })
+        )
 
         expect(headers.location).toBe(pathTo(paths.apiChangeName, { apiCode }))
       }

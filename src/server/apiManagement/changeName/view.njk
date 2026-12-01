@@ -21,6 +21,7 @@
       {% endif %}
       {{ appHeading(heading) }}
       <form action="{{ action.url }}" method="POST">
+        <input type="hidden" name="security-crumb" value="{{ crumb }}">
         {{
           govukInput({
             id: "name",
