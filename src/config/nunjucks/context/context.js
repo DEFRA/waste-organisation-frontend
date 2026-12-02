@@ -8,6 +8,7 @@ import { languageToggleHref } from '../../../server/common/plugins/translations/
 import { buildNavigation } from './build-navigation.js'
 import { createLogger } from '../../../server/common/helpers/logging/logger.js'
 import { googleTagManagerId } from '../../../server/common/helpers/google-tag-manager.js'
+import { csrfKey } from '../../../server/common/helpers/csrf.js'
 
 const logger = createLogger()
 const assetPath = config.get('assetPath')
@@ -46,8 +47,9 @@ export function context(request) {
       englishHref: languageToggleHref(request, 'en'),
       welshHref: languageToggleHref(request, 'cy')
     },
-    // CSRF token for forms' security-crumb field (see src/server/common/helpers/csrf.js).
+    // CSRF token and its form field name, for csrfProtectedForm (see src/server/common/helpers/csrf.js).
     crumb: request.plugins?.crumb,
+    csrfKey,
     breadcrumbs: [],
     navigation: buildNavigation(request),
     getAssetPath(asset) {

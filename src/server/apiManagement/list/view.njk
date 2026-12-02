@@ -42,22 +42,20 @@
       {% if apiCodeRows.length > 0 %}
         <h2 class="govuk-!-padding-top-4 govuk-heading-m">{{additionalCode.title}}</h2>
         <p class="govuk-body">{{additionalCode.content}}</p>
-        <form method="POST" action="{{ createAction }}">
-          <input type="hidden" name="security-crumb" value="{{ crumb }}">
+        {% call csrfProtectedForm({ action: createAction }) %}
           {{ govukButton({
                text: additionalCode.action.additional,
                classes: "govuk-button--secondary",
                type: 'submit'
           }) }}
-        </form>
+        {% endcall %}
       {% else %}
-        <form method="POST" action="{{ createAction }}">
-          <input type="hidden" name="security-crumb" value="{{ crumb }}">
+        {% call csrfProtectedForm({ action: createAction }) %}
           {{ govukButton({
                text: additionalCode.action.new,
                type: 'submit'
           }) }}
-        </form>
+        {% endcall %}
       {% endif %}
 
       {% if disabledApiCodeRows.length > 0 %}

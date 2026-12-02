@@ -8,6 +8,8 @@
 {% from "heading/macro.njk" import appHeading %}
 {% from "importantBanner/macro.njk" import appImportantBanner %}
 {% from "languageToggle/macro.njk" import appLanguageToggle %}
+{# "with context" so the macro can read the request's crumb and csrfKey. #}
+{% from "csrfProtectedForm/macro.njk" import csrfProtectedForm with context %}
 {% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 
