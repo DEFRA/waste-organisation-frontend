@@ -5,9 +5,11 @@ import { config } from '../../../config/config.js'
 export const csrfKey = 'security-crumb'
 
 /*
- * CSRF protection. Every non-GET to a route must carry a
+ * CSRF protection. Every POST to a route must carry a
  * `security-crumb` field matching the `security-crumb` cookie, or get rejected
- * with a 403. Forms include it with the `crumb` value the nunjucks context
+ * with a 403. Only POST: crumb doesn't check PUT, PATCH or DELETE unless it's
+ * switched to `restful` mode (a header instead of a form field), so any such
+ * route needs that, or its own protection. Forms include it with the `crumb` value the nunjucks context
  * provides (src/config/nunjucks/context/context.js) from hapi/crumb:
  *
  *   <input type="hidden" name="security-crumb" value="{{ crumb }}">

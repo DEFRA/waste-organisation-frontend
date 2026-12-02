@@ -71,15 +71,19 @@ describe('CSRF protection', () => {
   /*
    * Exempt routes must leave the cookie alone: the sign-in callback runs in the
    * user's browser, and a new cookie there would break forms open in other tabs.
+   * The request sends no crumb cookie on purpose: with one, crumb would reuse it
+   * and set no new cookie even on a route that isn't exempt, so the test couldn't fail.
    */
-  test('an exempt route neither checks nor replaces the crumb cookie', async () => {
-    const { headers } = await server.inject({
+  test('an exempt route neither checks nor sets the crumb cookie', async () => {
+    const { statusCode, headers } = await server.inject({
       method: 'POST',
       url: pathTo(paths.spreadsheetUploadCallback, { organisationId: 'org-1' }),
-      headers: { cookie: 'security-crumb=existing' },
       payload: {}
     })
 
+    // Not checked: a post without a crumb would otherwise get a 403.
+    expect(statusCode).toBe(statusCodes.ok)
+    // Not set: no new crumb cookie.
     const cookies = [headers['set-cookie'] ?? []].flat()
     expect(cookies.some((c) => c.startsWith('security-crumb='))).toBe(false)
   })
