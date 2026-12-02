@@ -8,11 +8,8 @@ export const csrfKey = 'security-crumb'
  * CSRF protection. Every POST to a route must carry a
  * `security-crumb` field matching the `security-crumb` cookie, or get rejected
  * with a 403. hapi/crumb doesn't check PUT, PATCH or DELETE unless it's
- * switched to `restful` mode but we don't care. Forms include it with the `crumb`
- * value the nunjucks context provides (src/config/nunjucks/context/context.js) from
- * hapi/crumb:
- *
- *   <input type="hidden" name="security-crumb" value="{{ crumb }}">
+ * switched to `restful` mode but we don't care. Forms get the field by using the
+ * csrfProtectedForm macro (src/server/common/components/csrfProtectedForm).
  *
  * Routes called by other services (e.g. the cdp-uploader and GOV.UK Pay
  * callbacks, the Defra ID sign-in callback), which can't know the crumb, can be

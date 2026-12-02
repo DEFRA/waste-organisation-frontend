@@ -7,15 +7,10 @@ import { csrfKey } from '../server/common/helpers/csrf.js'
  *
  *   await server.inject(withCrumb({ method: 'POST', url, payload: { name } }))
  */
-export const testCrumb = 'test-crumb'
+const testCrumb = 'test-crumb'
 
 export const withCrumb = (options) => ({
   ...options,
-  headers: {
-    ...options.headers,
-    cookie: [options.headers?.cookie, `${csrfKey}=${testCrumb}`]
-      .filter(Boolean)
-      .join('; ')
-  },
+  headers: { ...options.headers, cookie: `${csrfKey}=${testCrumb}` },
   payload: { ...options.payload, [csrfKey]: testCrumb }
 })

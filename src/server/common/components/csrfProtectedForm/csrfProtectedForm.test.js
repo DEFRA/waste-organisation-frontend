@@ -51,14 +51,14 @@ describe('csrfProtectedForm', () => {
    * exceptions are listed, with why.
    */
   test('no template writes its own POST form', () => {
-    const allowed = new Map([
+    const allowed = new Set([
       // The macro's own form.
-      ['server/common/components/csrfProtectedForm/template.njk', 'the macro'],
+      'server/common/components/csrfProtectedForm/template.njk',
       // These post straight to cdp-uploader, not to this service.
-      ['server/spreadsheet/create/begin-upload.njk', 'posts to cdp-uploader'],
-      ['server/spreadsheet/update/begin-upload.njk', 'posts to cdp-uploader'],
+      'server/spreadsheet/create/begin-upload.njk',
+      'server/spreadsheet/update/begin-upload.njk',
       // Shown and handled by the basic-auth plugin before any route runs.
-      ['server/common/plugins/auth/login-view.njk', 'handled before routing']
+      'server/common/plugins/auth/login-view.njk'
     ])
 
     const offenders = readdirSync(srcDir, { recursive: true })
