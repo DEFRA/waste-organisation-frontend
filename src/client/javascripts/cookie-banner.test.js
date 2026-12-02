@@ -97,6 +97,16 @@ describe('initCookieBanner', () => {
     expect(banner.hidden).toBe(true)
   })
 
+  test('deletes analytics cookies GA wrote back after a returning visitor rejected', () => {
+    renderBanner()
+    document.cookie = `cookie_preferences_set=${consentChoice.rejected}; path=/`
+    document.cookie = '_ga_SSL123=GS1.1.456; path=/'
+
+    initCookieBanner(makeWin())
+
+    expect(document.cookie).not.toContain('_ga_SSL123')
+  })
+
   test('accepting stores the choice, loads analytics and confirms', () => {
     const banner = renderBanner()
     initCookieBanner(makeWin())
