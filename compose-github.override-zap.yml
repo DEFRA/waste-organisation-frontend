@@ -29,6 +29,13 @@ services:
       - api.addrs.addr.regex=true
       - -config
       - api.disablekey=true
+      # Ignore the Defra ID stub: it's a test double, not our code, so its findings are noise.
+      - -config
+      - globalexcludeurl.url_list.url(0).regex=^https?://cdp-defra-id-stub(:\d+)?/.*
+      - -config
+      - globalexcludeurl.url_list.url(0).description=cdp-defra-id-stub
+      - -config
+      - globalexcludeurl.url_list.url(0).enabled=true
     ports:
       - '8080:8080'
     # extra_hosts:
@@ -36,7 +43,11 @@ services:
     networks:
       - cdp-tenant
     healthcheck:
-      test: ['CMD-SHELL', 'curl -sf http://127.0.0.1:8080/JSON/core/view/version/ || exit 1']
+      test:
+        [
+          'CMD-SHELL',
+          'curl -sf http://127.0.0.1:8080/JSON/core/view/version/ || exit 1'
+        ]
       interval: 5s
       timeout: 5s
       retries: 12
