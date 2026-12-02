@@ -7,10 +7,10 @@ export const csrfKey = 'security-crumb'
 /*
  * CSRF protection. Every POST to a route must carry a
  * `security-crumb` field matching the `security-crumb` cookie, or get rejected
- * with a 403. Only POST: crumb doesn't check PUT, PATCH or DELETE unless it's
- * switched to `restful` mode (a header instead of a form field), so any such
- * route needs that, or its own protection. Forms include it with the `crumb` value the nunjucks context
- * provides (src/config/nunjucks/context/context.js) from hapi/crumb:
+ * with a 403. hapi/crumb doesn't check PUT, PATCH or DELETE unless it's
+ * switched to `restful` mode but we don't care. Forms include it with the `crumb`
+ * value the nunjucks context provides (src/config/nunjucks/context/context.js) from
+ * hapi/crumb:
  *
  *   <input type="hidden" name="security-crumb" value="{{ crumb }}">
  *
@@ -20,6 +20,9 @@ export const csrfKey = 'security-crumb'
  * `skip` rather than left to crumb's own `crumb: false` handling, which still generates
  * a new crumb on those routes. The sign-in callback runs in the user's browser,
  * so it would replace their cookie and break any form already open in another tab.
+ *
+ * Routes that never render a form (static files, health checks) are exempted the
+ * same way, so they don't set the crumb cookie on every response.
  */
 const isExempt = (request) => request.route.settings.plugins.crumb === false
 

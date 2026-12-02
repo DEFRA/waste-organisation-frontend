@@ -68,6 +68,16 @@ describe('CSRF protection', () => {
     expect(statusCode).toBe(statusCodes.found)
   })
 
+  test.each(['/public/assets-manifest.json', '/favicon.ico', paths.health])(
+    'does not set the crumb cookie on %s, which has no forms',
+    async (url) => {
+      const { headers } = await server.inject({ method: 'GET', url })
+
+      const cookies = [headers['set-cookie'] ?? []].flat()
+      expect(cookies.some((c) => c.startsWith('security-crumb='))).toBe(false)
+    }
+  )
+
   /*
    * Exempt routes must leave the cookie alone: the sign-in callback runs in the
    * user's browser, and a new cookie there would break forms open in other tabs.
