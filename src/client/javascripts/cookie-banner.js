@@ -2,6 +2,7 @@ import {
   consentChoice,
   getAnalyticsConsent,
   loadGoogleAnalytics,
+  deleteAnalyticsCookies,
   applyConsent,
   reloadWithConfirmation
 } from './cookie-functions.js'
@@ -11,7 +12,8 @@ import {
  *
  * The banner markup is always hidden to start with. On load we unhide it for users
  * who haven't chosen yet, load Google Tag Manager straight away for users who
- * have already accepted cookies, and do nothing for users who rejected them.
+ * have already accepted cookies, and clear any analytics cookies left over for
+ * users who rejected them.
  * Accepting or rejecting records the choice, activates analytics if accepted, and swaps
  * the question for a confirmation message - except on the page that also shows the
  * cookie-settings form (i.e. the cookies page /cookies), where we reload instead so its
@@ -58,7 +60,14 @@ export function initCookieBanner(win = window) {
 
   if (consent === consentChoice.accepted) {
     loadGoogleAnalytics(gtmId, win)
-  } else if (!consent) {
+  } else if (consent === consentChoice.rejected) {
+    /*
+     * Rejecting deletes the GA cookies, but if GTM was running, GA writes
+     * _ga_<measurement-id> again as the page unloads, so it survives the reload. Delete again on
+     * every page load, once GTM isn't running.
+     */
+    deleteAnalyticsCookies(win.document)
+  } else {
     // No choice made yet, so show the banner and ask.
     banner.hidden = false
   }

@@ -18,9 +18,9 @@
     "build:docker:local": "npm run docker:local:build",
     "start:docker:local": "npm run docker:local:start",
     "docker:local:build": "npm run build:frontend ; docker compose -f compose.yml -f compose-local-api.yml build --no-cache",
-    "docker:local:start": "docker compose -f compose.yml -f compose-local-api.yml up",
-    "docker:ngrok:build": "docker compose -f compose.yml -f compose-local-api.yml -f compose-ngrok.yml build --no-cache",
-    "docker:ngrok:start": "docker compose -f compose.yml -f compose-local-api.yml -f compose-ngrok.yml up",
+    "docker:local:start": "docker compose -f compose.yml -f compose-local-api.yml  up",
+    "docker:ngrok:build": "docker compose -f compose.yml -f compose-local-api.yml -f compose-ngrok.yml  build --no-cache",
+    "docker:ngrok:start": "docker compose -f compose.yml -f compose-local-api.yml -f compose-ngrok.yml  up",
     "docker:dev": "npm run dev",
     "format": "prettier --write \"src/**/*.js\" \"**/*.{js,cjs,md,json,config.js,test.js}\"",
     "format:check": "prettier --check \"src/**/*.js\" \"**/*.{js,cjs,md,json,config.js,test.js}\"",
@@ -121,45 +121,8 @@
       "immutable": "5.1.9"
     },
     "fast-xml-parser": "5.7.3",
-    "clean-webpack-plugin": {
-      "del": {
-        "globby": {
-          "glob": {
-            "minimatch": {
-              "brace-expansion": "5.0.9"
-            }
-          }
-        },
-        "rimraf": {
-          "glob": {
-            "minimatch": {
-              "brace-expansion": "5.0.9"
-            }
-          }
-        }
-      }
-    },
     "npm-run-all": {
-      "minimatch": {
-        "brace-expansion": "5.0.9"
-      }
-    },
-    "neostandard": {
-      "eslint-plugin-import-x": {
-        "minimatch": {
-          "brace-expansion": "5.0.9"
-        }
-      }
-    },
-    "eslint": {
-      "minimatch": {
-        "brace-expansion": "5.0.9"
-      }
-    },
-    "nodemon": {
-      "minimatch": {
-        "brace-expansion": "5.0.9"
-      }
+      "cross-spawn": "6.0.7"
     },
     "nunjucks": {
       "chokidar": "4.0.3"
