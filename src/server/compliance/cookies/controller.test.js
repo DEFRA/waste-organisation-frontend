@@ -167,6 +167,7 @@ describe('#cookiesController', () => {
       'userSession',
       'session',
       'bell-defraId',
+      'security-crumb',
       'cookie_preferences_set'
     ])
 
