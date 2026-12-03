@@ -36,6 +36,21 @@ services:
       - globalexcludeurl.url_list.url(0).description=cdp-defra-id-stub
       - -config
       - globalexcludeurl.url_list.url(0).enabled=true
+      # Mark "Absence of Anti-CSRF Tokens" (10202) as a false positive (newrisk -1) on forms
+      # posting to another site like cdp-upload, i.e. whose action is an http(s) URL to any host but ours.
+      # It matches the alert's evidence, which is the <form> tag. Those forms (e.g. the
+      # spreadsheet uploads, which post straight to cdp-uploader) don't post to us, so our
+      # CSRF token would be useless there. Forms posting to us are still checked.
+      - -config
+      - globalalertfilter.filters.filter(0).ruleid=10202
+      - -config
+      - globalalertfilter.filters.filter(0).newrisk=-1
+      - -config
+      - globalalertfilter.filters.filter(0).evidence=.*\saction="https?://(?!waste-organisation-frontend(:\d+)?[/"]).*
+      - -config
+      - globalalertfilter.filters.filter(0).evidenceregex=true
+      - -config
+      - globalalertfilter.filters.filter(0).enabled=true
     ports:
       - '8080:8080'
     # extra_hosts:
