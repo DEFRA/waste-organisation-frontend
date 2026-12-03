@@ -24,14 +24,16 @@ describe('CSRF protection', () => {
 
     const cookie = [headers['set-cookie']]
       .flat()
-      .find((c) => c.startsWith('security-crumb='))
+      .find((c) => c.startsWith('authenticity_token='))
     expect(cookie).toBeDefined()
     expect(cookie).toContain('HttpOnly')
 
     const { document } = new JSDOM(result).window
-    const field = document.querySelector('form input[name="security-crumb"]')
+    const field = document.querySelector(
+      'form input[name="authenticity_token"]'
+    )
     expect(field.value).toBe(
-      cookie.split(';')[0].slice('security-crumb='.length)
+      cookie.split(';')[0].slice('authenticity_token='.length)
     )
   })
 
@@ -49,8 +51,8 @@ describe('CSRF protection', () => {
     const { statusCode } = await server.inject({
       method: 'POST',
       url: paths.ukPermit,
-      headers: { cookie: 'security-crumb=from-the-cookie' },
-      payload: { isPermit: 'no', 'security-crumb': 'something-else' }
+      headers: { cookie: 'authenticity_token=from-the-cookie' },
+      payload: { isPermit: 'no', authenticity_token: 'something-else' }
     })
 
     expect(statusCode).toBe(statusCodes.forbidden)
@@ -74,7 +76,9 @@ describe('CSRF protection', () => {
       const { headers } = await server.inject({ method: 'GET', url })
 
       const cookies = [headers['set-cookie'] ?? []].flat()
-      expect(cookies.some((c) => c.startsWith('security-crumb='))).toBe(false)
+      expect(cookies.some((c) => c.startsWith('authenticity_token='))).toBe(
+        false
+      )
     }
   )
 
@@ -95,6 +99,6 @@ describe('CSRF protection', () => {
     expect(statusCode).toBe(statusCodes.ok)
     // Not set: no new crumb cookie.
     const cookies = [headers['set-cookie'] ?? []].flat()
-    expect(cookies.some((c) => c.startsWith('security-crumb='))).toBe(false)
+    expect(cookies.some((c) => c.startsWith('authenticity_token='))).toBe(false)
   })
 })

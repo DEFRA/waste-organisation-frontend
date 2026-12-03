@@ -2,11 +2,11 @@ import crumb from '@hapi/crumb'
 
 import { config } from '../../../config/config.js'
 
-export const csrfKey = 'security-crumb'
+export const csrfKey = 'authenticity_token'
 
 /*
  * CSRF protection. Every POST to a route must carry a
- * `security-crumb` field matching the `security-crumb` cookie, or get rejected
+ * `authenticity_token` field matching the `authenticity_token` cookie, or get rejected
  * with a 403. hapi/crumb doesn't check PUT, PATCH or DELETE unless it's
  * switched to `restful` mode but we don't care. Forms get the field by using the
  * csrfProtectedForm macro (src/server/common/components/csrfProtectedForm).

@@ -19,7 +19,7 @@ const render = (params, context = {}) =>
     env.renderString(
       `{%- from "csrfProtectedForm/macro.njk" import csrfProtectedForm with context -%}
        {%- call csrfProtectedForm(params) -%}<button>Save</button>{%- endcall -%}`,
-      { params, crumb: 'the-crumb', csrfKey: 'security-crumb', ...context }
+      { params, crumb: 'the-crumb', csrfKey: 'authenticity_token', ...context }
     )
   ).window.document.querySelector('form')
 
@@ -30,7 +30,8 @@ describe('csrfProtectedForm', () => {
     expect(form.getAttribute('method')).toBe('POST')
     expect(form.getAttribute('action')).toBe('/next-action')
     expect(
-      form.querySelector('input[type="hidden"][name="security-crumb"]').value
+      form.querySelector('input[type="hidden"][name="authenticity_token"]')
+        .value
     ).toBe('the-crumb')
     expect(form.querySelector('button').textContent).toBe('Save')
   })

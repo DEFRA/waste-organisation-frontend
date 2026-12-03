@@ -80,7 +80,7 @@ describe('#cookiesController', () => {
       'userSession',
       'session',
       'bell-defraId',
-      'security-crumb'
+      'authenticity_token'
     ]
     cookieNames.forEach((cookieName) => {
       expect(payload).toEqual(expect.stringContaining(cookieName))
@@ -167,7 +167,7 @@ describe('#cookiesController', () => {
       'userSession',
       'session',
       'bell-defraId',
-      'security-crumb',
+      'authenticity_token',
       'cookie_preferences_set'
     ])
 

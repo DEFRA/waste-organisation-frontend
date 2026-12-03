@@ -49,7 +49,7 @@ describe('context and cache', () => {
       test('Should provide expected context', () => {
         expect(contextResult).toEqual({
           assetPath: '/public/assets',
-          csrfKey: 'security-crumb',
+          csrfKey: 'authenticity_token',
           breadcrumbs: [],
           layout: common.layout(mockRequest),
           welshLanguage: false,
@@ -140,7 +140,7 @@ describe('context and cache', () => {
       test('Should provide expected context', () => {
         expect(contextResult).toEqual({
           assetPath: '/public/assets',
-          csrfKey: 'security-crumb',
+          csrfKey: 'authenticity_token',
           breadcrumbs: [],
           layout: common.layout(mockRequest),
           welshLanguage: false,
