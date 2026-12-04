@@ -1,3 +1,4 @@
+import { withCrumb } from '../../../test-utils/csrf.js'
 import { expect, test } from 'vitest'
 import {
   initialiseServer,
@@ -149,38 +150,42 @@ describe('apiDisable', () => {
   describe('POST', () => {
     test('should redirect to login if yes is selected', async () => {
       const apiCode = faker.string.uuid()
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: pathTo(paths.apiDisable, {
-          apiCode
-        }),
-        payload: {
-          disable: 'yes'
-        },
-        auth: {
-          strategy: 'session',
-          credentials
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: pathTo(paths.apiDisable, {
+            apiCode
+          }),
+          payload: {
+            disable: 'yes'
+          },
+          auth: {
+            strategy: 'session',
+            credentials
+          }
+        })
+      )
 
       expect(headers.location).toBe(paths.apiList)
       expect(wreckPutMock).toHaveBeenCalled()
     })
 
     test('should redirect to cannotUseService if no is selected', async () => {
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: pathTo(paths.apiDisable, {
-          apiCode: faker.string.uuid()
-        }),
-        payload: {
-          disable: 'no'
-        },
-        auth: {
-          strategy: 'session',
-          credentials
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: pathTo(paths.apiDisable, {
+            apiCode: faker.string.uuid()
+          }),
+          payload: {
+            disable: 'no'
+          },
+          auth: {
+            strategy: 'session',
+            credentials
+          }
+        })
+      )
 
       expect(headers.location).toBe(paths.apiList)
     })
@@ -190,17 +195,19 @@ describe('apiDisable', () => {
       async (payload) => {
         const apiCode = faker.string.uuid()
 
-        const { headers } = await server.inject({
-          method: 'POST',
-          url: pathTo(paths.apiDisable, {
-            apiCode
-          }),
-          auth: {
-            strategy: 'session',
-            credentials
-          },
-          ...payload
-        })
+        const { headers } = await server.inject(
+          withCrumb({
+            method: 'POST',
+            url: pathTo(paths.apiDisable, {
+              apiCode
+            }),
+            auth: {
+              strategy: 'session',
+              credentials
+            },
+            ...payload
+          })
+        )
 
         expect(headers.location).toBe(
           pathTo(paths.apiDisable, {

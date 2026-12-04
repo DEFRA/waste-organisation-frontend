@@ -20,7 +20,7 @@
         }}
       {% endif %}
       {{ appHeading(heading) }}
-      <form action="{{ action.url }}" method="POST">
+      {% call csrfProtectedForm({ action: action.url }) %}
         {{
           govukInput({
             id: "name",
@@ -45,7 +45,7 @@
             }
           })
         }}
-      </form>
+      {% endcall %}
     </div>
   </div>
 {% endblock %}

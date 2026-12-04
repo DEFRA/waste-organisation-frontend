@@ -5,6 +5,7 @@ export const health = {
   openRoutes: [paths.health, paths.chromeDevtools].map((path) => ({
     method: 'GET',
     path,
+    options: { plugins: { crumb: false } },
     handler: healthController
   }))
 }

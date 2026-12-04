@@ -28,8 +28,18 @@ export const spreadsheet = {
   downloadRoutes: [
     ['GET', paths.downloadSpreadsheet, downloadSpreadsheetController]
   ].map(createRoute),
+  // Called by cdp-uploader, which can't send a CSRF crumb.
   openRoutes: [
     ['POST', paths.spreadsheetUploadCallback, createCallback],
     ['POST', paths.updateSpreadsheetUploadCallback, updateCallback]
-  ].map(createRoute)
+  ]
+    .map(createRoute)
+    .map((route) => ({
+      ...route,
+      // Add to, rather than replace, any options the controller sets.
+      options: {
+        ...route.options,
+        plugins: { ...route.options?.plugins, crumb: false }
+      }
+    }))
 }

@@ -40,7 +40,11 @@ export const serviceCharge = config.get('featureFlags.serviceCharge')
         {
           method: 'POST',
           path: paths.paymentCallback,
-          options: { payload: { parse: false, output: 'data' } },
+          // Called by GOV.UK Pay, which can't send a CSRF crumb.
+          options: {
+            payload: { parse: false, output: 'data' },
+            plugins: { crumb: false }
+          },
           ...paymentWebhookController
         }
       ]

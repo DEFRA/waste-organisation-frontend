@@ -36,7 +36,7 @@
           })
         }}
       {% endif %}
-      <form action="{{ action.url }}" method="POST">
+      {% call csrfProtectedForm({ action: action.url }) %}
         {{
           govukRadios({
             name: "disable",
@@ -60,7 +60,7 @@
             }
           })
         }}
-      </form>
+      {% endcall %}
     </div>
   </div>
 {% endblock %}
