@@ -70,8 +70,8 @@ export const common = {
       cy: {
         phaseBanner: {
           tag: 'Beta',
-          beforeLink: "Mae hwn yn wasanaeth newydd. Helpwch ni i'w wella drwy ",
-          linkText: "roi'ch adborth (yn agor mewn tab newydd)",
+          beforeLink: 'Mae hwn yn wasanaeth newydd. Helpwch ni i’w wella drwy ',
+          linkText: 'roi’ch adborth (yn agor mewn tab newydd)',
           afterLink: '.'
         },
         back: 'Yn ôl',
@@ -89,35 +89,36 @@ export const common = {
           terms: 'Telerau'
         },
         licence: {
-          beforeLink: "Mae'r holl gynnwys ar gael dan y ",
+          beforeLink: 'Mae’r holl gynnwys ar gael dan y ',
           linkText: 'Drwydded Llywodraeth Agored 3.0',
           afterLink: ' ac eithrio pan nodir fel arall'
         },
         copyright: '© Hawlfraint y Goron',
-        // TODO: Welsh translation needed for cookieBanner and cookieSettings, English for now.
         cookieBanner: {
-          heading: 'Cookies on',
-          essential: 'We use some essential cookies to make this service work.',
+          heading: 'Cwcis ar',
+          essential:
+            'Rydyn ni’n defnyddio rhai cwcis hanfodol i wneud i’r gwasanaeth yma weithio.',
           analytics:
-            'We’d also like to use analytics cookies so we can understand how you use the service and make improvements.',
-          accept: 'Accept analytics cookies',
-          reject: 'Reject analytics cookies',
-          viewCookies: 'View cookies',
-          accepted: 'You’ve accepted analytics cookies.',
-          rejected: 'You’ve rejected analytics cookies.',
+            'Fe hoffen ni ddefnyddio cwcis dadansoddeg hefyd er mwyn deall sut rydych chi’n defnyddio’r gwasanaeth a gwneud gwelliannau.',
+          accept: 'Derbyn cwcis dadansoddeg',
+          reject: 'Gwrthod cwcis dadansoddeg',
+          viewCookies: 'Gweld y cwcis',
+          accepted: 'Rydych chi wedi derbyn cwcis dadansoddeg.',
+          rejected: 'Rydych chi wedi gwrthod cwcis dadansoddeg.',
           changeSettings: {
-            beforeLink: 'You can ',
-            linkText: 'change your cookie settings',
-            afterLink: ' at any time.'
+            beforeLink: 'Cewch ',
+            linkText: 'newid eich gosodiadau cwcis',
+            afterLink: ' unrhyw bryd.'
           },
-          hide: 'Hide cookie message'
+          hide: 'Cuddio’r neges ynghylch cwcis'
         },
         cookieSettings: {
-          legend: 'Do you want to accept analytics cookies?',
-          accept: 'Use cookies that measure my website use',
-          reject: 'Do not use cookies that measure my website use',
-          save: 'Save cookie settings',
-          confirmation: 'You’ve set your cookie preferences.'
+          legend: 'Hoffech chi dderbyn cwcis dadansoddeg?',
+          accept: 'Defnyddiwch gwcis sy’n mesur fy nefnydd i o’r wefan',
+          reject:
+            'Peidiwch â defnyddio cwcis sy’n mesur fy nefnydd i o’r wefan',
+          save: 'Cadw gosodiadau cwcis',
+          confirmation: 'Rydych chi wedi gosod eich dewisiadau cwcis.'
         }
       }
     })
