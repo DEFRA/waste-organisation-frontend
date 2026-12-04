@@ -31,8 +31,8 @@
 {%
   set consentCookieRow = [[
     { text: 'cookie_preferences_set' },
-    { text: 'Saves your cookie consent settings' },
-    { text: '1 year' }
+    { text: 'Yn cadw’ch gosodiadau cydsyyniad ar gyfer cwcis' },
+    { text: '1 flwyddyn' }
   ]]
 %}
 
@@ -46,13 +46,13 @@
     set analyticsCookieRows = [
       [
         { text: '_ga' },
-        { text: 'Checks if you’ve visited this service before. This helps us count how many people visit the service.' },
-        { text: '2 years' }
+        { text: 'Yn gwirio a ydych chi wedi ymweld â’r gwasanaeth yma o’r blaen. Mae hyn yn ein helpu i gyfrif faint o bobl sy’n ymweld â’r gwasanaeth.' },
+        { text: '2 flynedd' }
       ],
       [
-        { text: '_ga_FODH2PW4CQ' },
-        { text: 'Used by Google Analytics to find and track an individual session with your device.' },
-        { text: '2 years' }
+        { text: '_ga_[random ID]' },
+        { text: 'Yn cael ei ddefnyddio gan Google Analytics i ddod o hyd i sesiwn unigol gyda’ch dyfais ac olrhain y sesiwn honno.' },
+        { text: '2 flynedd' }
       ]
     ]
   %}
@@ -66,16 +66,16 @@
       <h1 class="govuk-heading-l">Cwcis</h1>
 
       <p class="govuk-body">
-        Mae'r gwasanaeth hwn yn rhoi ffeiliau bach (a elwir yn gwcis) ar eich
-        cyfrifiadur. Mae'r cwcis hyn yn cael eu defnyddio i wneud i'r gwasanaeth
+        Mae’r gwasanaeth hwn yn rhoi ffeiliau bach (a elwir yn gwcis) ar eich
+        cyfrifiadur. Mae’r cwcis hyn yn cael eu defnyddio i wneud i’r gwasanaeth
         weithio ac ni ellir eu diffodd.
       </p>
 
       <h2 class="govuk-heading-m">Cwcis hanfodol</h2>
 
       <p class="govuk-body">
-        Mae cwcis hanfodol yn cadw'ch gwybodaeth yn ddiogel wrth ichi
-        ddefnyddio'r gwasanaeth hwn. Nid oes angen inni ofyn am ganiatâd i'w
+        Mae cwcis hanfodol yn cadw’ch gwybodaeth yn ddiogel wrth ichi
+        ddefnyddio’r gwasanaeth hwn. Nid oes angen inni ofyn am ganiatâd i’w
         defnyddio.
       </p>
 
@@ -92,17 +92,15 @@
       {# Analytics cookies and accept/reject form: English copy for now. #}
       {% if googleAnalytics %}
         <h2 class="govuk-heading-m">
-          Cookies that measure how you use this service
+          Cwcis sy’n mesur sut rydych chi’n defnyddio’r gwasanaeth yma
         </h2>
 
         <p class="govuk-body">
-          We use Google Analytics, loaded via Google Tag Manager, to collect
-          anonymised information about how you use this service, for example
-          what pages you visit and what you click on.
+          Rydyn ni’n defnyddio Google Analytics, sy’n cael ei lwytho drwy gyfrwng Google Tag Manager, i gasglu gwybodaeth ddienw am sut rydych chi’n defnyddio’r gwasanaeth yma, er enghraifft pa dudalennau rydych chi’n ymweld â nhw ac ar beth rydych chi’n clicio.
         </p>
 
         <p class="govuk-body">
-          This helps us understand how we can improve this service.
+          Mae hyn yn ein helpu i ddeall sut y gallwn ni wella’r gwasanaeth yma.
         </p>
 
         {{

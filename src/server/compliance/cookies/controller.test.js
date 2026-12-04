@@ -157,7 +157,7 @@ describe('#cookiesController', () => {
         )
       ).map((row) => row.querySelector('.govuk-table__cell').textContent.trim())
 
-    expect(firstCells('analytics')).toEqual(['_ga', '_ga_FODH2PW4CQ'])
+    expect(firstCells('analytics')).toEqual(['_ga', '_ga_[random ID]'])
     expect(firstCells('essential')).toEqual([
       'userSession',
       'session',
