@@ -137,6 +137,16 @@ describe('#cookiesController', () => {
       confirmation.compareDocumentPosition(document.querySelector('h1')) &
         document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
+    expect(confirmation.textContent).toContain(
+      'Your cookie settings were saved'
+    )
+    expect(confirmation.textContent).toContain(
+      'Other government services may set additional cookies'
+    )
+    // cookie-settings.js makes this go back one step in the history.
+    expect(
+      confirmation.querySelector('a[data-cookie-settings-back]').textContent
+    ).toBe('Go back to the page you were looking at')
     expect(payload).toEqual(expect.stringContaining('Save cookie settings'))
   })
 
@@ -208,6 +218,15 @@ describe('#cookiesController', () => {
       'accepted',
       'rejected'
     ])
+
+    // The confirmation banner's title, GOV.UK's "Success" by default, is in Welsh too.
+    expect(
+      document
+        .querySelector(
+          '[data-cookie-settings-confirmation] .govuk-notification-banner__title'
+        )
+        .textContent.trim()
+    ).toBe('Llwyddiant')
   })
 
   test('Should not render the analytics form when GA is disabled', async () => {
