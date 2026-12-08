@@ -64,7 +64,12 @@ export const common = {
           accept: 'Use cookies that measure my website use',
           reject: 'Do not use cookies that measure my website use',
           save: 'Save cookie settings',
-          confirmation: 'You’ve set your cookie preferences.'
+          confirmation: {
+            title: 'Success',
+            heading: 'Your cookie settings were saved',
+            body: 'Other government services may set additional cookies and, if so, will have their own cookie policy and banner.',
+            back: 'Go back to the page you were looking at'
+          }
         }
       },
       cy: {
@@ -118,7 +123,12 @@ export const common = {
           reject:
             'Peidiwch â defnyddio cwcis sy’n mesur fy nefnydd i o’r wefan',
           save: 'Cadw gosodiadau cwcis',
-          confirmation: 'Rydych chi wedi gosod eich dewisiadau cwcis.'
+          confirmation: {
+            title: 'Llwyddiant',
+            heading: 'Arbedwyd eich gosodiadau cwcis.',
+            body: 'Gall gwasanaethau eraill y llywodraeth osod cwcis ychwanegol ac, os felly, bydd ganddynt eu polisi a’u baner cwcis eu hunain.',
+            back: 'Ewch yn ôl i’r dudalen roeddech yn edrych arni'
+          }
         }
       }
     })
