@@ -50,7 +50,7 @@ services:
     environment:
       DEBUG: ${DEBUG:-1}
       LS_LOG: WARN # Localstack DEBUG Level
-      SERVICES: s3,sqs,sns,firehose
+      SERVICES: s3,sqs,sns,firehose,dynamodb
       LOCALSTACK_HOST: 127.0.0.1
     volumes:
       - ./compose/start-localstack.sh:/etc/localstack/init/ready.d/start-localstack.sh:z
@@ -110,6 +110,7 @@ services:
       MOCK_VIRUS_RESULT_DELAY: 3
       SQS_ENDPOINT: http://localstack:4566
       S3_ENDPOINT: http://localstack:4566
+      DYNAMODB_ENDPOINT: http://localstack:4566
     networks:
       - cdp-tenant
 
