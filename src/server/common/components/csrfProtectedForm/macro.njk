@@ -1,0 +1,18 @@
+{#
+  A POST form carrying the CSRF crumb (see src/server/common/helpers/csrf.js), so
+  forms posting to this service don't each have to remember the hidden field. Use
+  it for every such form: csrfProtectedForm.test.js fails on a hand-written POST form.
+
+    {% call csrfProtectedForm({ action: action.url }) %}
+      {{ govukButton({ text: action.text, type: "submit" }) }}
+    {% endcall %}
+
+  params.action     - where the form posts to
+  params.attributes - optional extra attributes for the <form> tag, e.g. { novalidate: true }
+
+  crumb and csrfKey come from the nunjucks context, which is why layouts/page.njk
+  imports this macro "with context".
+#}
+{% macro csrfProtectedForm(params) %}
+  {%- include "./template.njk" -%}
+{% endmacro %}

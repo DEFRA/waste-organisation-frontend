@@ -14,7 +14,9 @@ export const authentication = {
       method: ['GET', 'POST'],
       path: paths.signinDefraIdCallback,
       options: {
-        auth: 'defraId'
+        auth: 'defraId',
+        // Defra ID may POST back here, and won't send a CSRF crumb; bell checks its own state parameter.
+        plugins: { crumb: false }
       },
       ...signInController('signIn.defraId')
     },

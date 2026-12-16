@@ -6,6 +6,7 @@ import { statusCodes } from '../../common/constants/status-codes'
 import { JSDOM } from 'jsdom'
 import { onboarding } from '../content'
 import { config } from '../../../config/config.js'
+import { withCrumb } from '../../../test-utils/csrf.js'
 
 describe('ukPermit', () => {
   let server
@@ -129,13 +130,15 @@ describe('ukPermit', () => {
         return h.continue
       })
 
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: paths.ukPermit,
-        payload: {
-          isPermit: 'no'
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: paths.ukPermit,
+          payload: {
+            isPermit: 'no'
+          }
+        })
+      )
 
       expect(headers.location).toBe(paths.signinDefraIdCallback)
       const [isLocalAuthority] = lastRequest.yar.flash('isLocalAuthority')
@@ -148,13 +151,15 @@ describe('ukPermit', () => {
         lastRequest = request
         return h.continue
       })
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: paths.ukPermit,
-        payload: {
-          isPermit: 'yes'
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: paths.ukPermit,
+          payload: {
+            isPermit: 'yes'
+          }
+        })
+      )
 
       expect(headers.location).toBe(paths.localAuthorityGuidance)
       const [isLocalAuthority] = lastRequest.yar.flash('isLocalAuthority')
@@ -164,11 +169,13 @@ describe('ukPermit', () => {
     test.each([{}, { payload: {} }, { payload: { isPermit: 'foo' } }])(
       'should redirect to get endpoint if there is an error',
       async (payload) => {
-        const { headers } = await server.inject({
-          method: 'POST',
-          url: paths.ukPermit,
-          ...payload
-        })
+        const { headers } = await server.inject(
+          withCrumb({
+            method: 'POST',
+            url: paths.ukPermit,
+            ...payload
+          })
+        )
 
         expect(headers.location).toBe(paths.ukPermit)
       }

@@ -1,6 +1,7 @@
 import { initialiseServer } from '../../../test-utils/initialise-server.js'
 import { account } from '../content.js'
 import { serviceCharge } from '../../serviceCharge/content.js'
+import { withCrumb } from '../../../test-utils/csrf.js'
 
 import { paths, pathTo } from '../../../config/paths.js'
 
@@ -286,66 +287,74 @@ describe('#nextActionController', () => {
 
   describe('POST', () => {
     test('should redirect to login if yes is selected', async () => {
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: paths.nextAction,
-        auth: {
-          strategy: 'session',
-          credentials
-        },
-        payload: {
-          nextAction: 'connectYourSoftware'
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: paths.nextAction,
+          auth: {
+            strategy: 'session',
+            credentials
+          },
+          payload: {
+            nextAction: 'connectYourSoftware'
+          }
+        })
+      )
 
       expect(headers.location).toBe(paths.apiList)
     })
 
     test('should redirect to downloadSpreadsheet if downloadSpreadsheet is selected', async () => {
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: paths.nextAction,
-        auth: {
-          strategy: 'session',
-          credentials
-        },
-        payload: {
-          nextAction: 'downloadSpreadsheet'
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: paths.nextAction,
+          auth: {
+            strategy: 'session',
+            credentials
+          },
+          payload: {
+            nextAction: 'downloadSpreadsheet'
+          }
+        })
+      )
 
       expect(headers.location).toBe(paths.downloadSpreadsheet)
     })
 
     test('should redirect to cannotUseService if no is selected', async () => {
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: paths.nextAction,
-        auth: {
-          strategy: 'session',
-          credentials
-        },
-        payload: {
-          nextAction: 'changeWasteReceiver'
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: paths.nextAction,
+          auth: {
+            strategy: 'session',
+            credentials
+          },
+          payload: {
+            nextAction: 'changeWasteReceiver'
+          }
+        })
+      )
 
       expect(headers.location).toBe(paths.signinDefraIdCallback)
     })
 
     test('should redirect to updateSpreadsheetUpload if updateSpreadsheet is selected', async () => {
       credentials.currentOrganisationId = 'abc-123'
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: paths.nextAction,
-        auth: {
-          strategy: 'session',
-          credentials
-        },
-        payload: {
-          nextAction: 'updateSpreadsheet'
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: paths.nextAction,
+          auth: {
+            strategy: 'session',
+            credentials
+          },
+          payload: {
+            nextAction: 'updateSpreadsheet'
+          }
+        })
+      )
 
       expect(headers.location).toBe(
         pathTo(paths.updateSpreadsheetUpload, { organisationId: 'abc-123' })
@@ -354,17 +363,19 @@ describe('#nextActionController', () => {
 
     test('should redirect to uploadSpreadsheet if uploadSpreadsheet is selected', async () => {
       credentials.currentOrganisationId = 'abc-123'
-      const { headers } = await server.inject({
-        method: 'POST',
-        url: paths.nextAction,
-        auth: {
-          strategy: 'session',
-          credentials
-        },
-        payload: {
-          nextAction: 'uploadSpreadsheet'
-        }
-      })
+      const { headers } = await server.inject(
+        withCrumb({
+          method: 'POST',
+          url: paths.nextAction,
+          auth: {
+            strategy: 'session',
+            credentials
+          },
+          payload: {
+            nextAction: 'uploadSpreadsheet'
+          }
+        })
+      )
 
       expect(headers.location).toBe(
         pathTo(paths.spreadsheetUpload, { organisationId: 'abc-123' })
@@ -374,15 +385,17 @@ describe('#nextActionController', () => {
     test.each([{}, { payload: {} }, { payload: { nextAction: 'foo' } }])(
       'should redirect to get endpoint if there is an error',
       async (payload) => {
-        const { headers } = await server.inject({
-          method: 'POST',
-          url: paths.nextAction,
-          auth: {
-            strategy: 'session',
-            credentials
-          },
-          ...payload
-        })
+        const { headers } = await server.inject(
+          withCrumb({
+            method: 'POST',
+            url: paths.nextAction,
+            auth: {
+              strategy: 'session',
+              credentials
+            },
+            ...payload
+          })
+        )
 
         expect(headers.location).toBe(paths.nextAction)
       }
