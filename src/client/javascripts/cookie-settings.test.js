@@ -19,7 +19,9 @@ function clearCookies() {
 function renderSettings({ withBanner = false } = {}) {
   document.body.innerHTML = `
     ${withBanner ? '<div data-module="app-cookie-banner"></div>' : ''}
-    <div data-cookie-settings-confirmation hidden tabindex="-1"></div>
+    <div data-cookie-settings-confirmation hidden tabindex="-1">
+      <a href="/" data-cookie-settings-back>Go back</a>
+    </div>
     <div data-module="app-cookie-settings" data-gtm-id="${GTM_ID}" hidden>
       <form>
         <input type="radio" name="cookies[analytics]" value="accepted">
@@ -30,12 +32,22 @@ function renderSettings({ withBanner = false } = {}) {
   return document.querySelector('[data-module="app-cookie-settings"]')
 }
 
-function makeWin() {
+function makeWin({ historyLength = 2 } = {}) {
   return {
     document,
     sessionStorage: window.sessionStorage,
-    location: { reload: vi.fn() }
+    location: { reload: vi.fn() },
+    history: { length: historyLength, back: vi.fn() }
   }
+}
+
+function clickBack() {
+  const event = new window.MouseEvent('click', {
+    bubbles: true,
+    cancelable: true
+  })
+  document.querySelector('[data-cookie-settings-back]').dispatchEvent(event)
+  return event
 }
 
 function radio(settings, value) {
@@ -130,6 +142,39 @@ describe('initCookieSettings', () => {
 
     expect(getAnalyticsConsent()).toBeNull()
     expect(confirmation().hidden).toBe(true)
+  })
+
+  test('the confirmation link goes back one step in the history', () => {
+    renderSettings()
+    const win = makeWin()
+    initCookieSettings(win)
+
+    const event = clickBack()
+
+    expect(win.history.back).toHaveBeenCalledTimes(1)
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  test('the confirmation link follows its href when there is no page to go back to', () => {
+    renderSettings()
+    const win = makeWin({ historyLength: 1 })
+    initCookieSettings(win)
+
+    /*
+     * Runs after the script's own listener: note whether it let the link be
+     * followed, then stop jsdom trying to navigate.
+     */
+    let preventedByScript
+    document
+      .querySelector('[data-cookie-settings-back]')
+      .addEventListener('click', (event) => {
+        preventedByScript = event.defaultPrevented
+        event.preventDefault()
+      })
+    clickBack()
+
+    expect(win.history.back).not.toHaveBeenCalled()
+    expect(preventedByScript).toBe(false)
   })
 
   test('does not confirm on an ordinary page load', () => {

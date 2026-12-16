@@ -47,6 +47,21 @@ export function initCookieSettings(win = window) {
     ).checked = true
   }
 
+  /*
+   * The confirmation's "go back" link returns to the previous page in the browser
+   * history. Reloading to stop analytics doesn't add a history entry, so it still
+   * goes to the page before the cookies page. With no history (e.g. the cookies
+   * page opened in a new tab) the link's own href is followed instead.
+   */
+  doc
+    .querySelector('[data-cookie-settings-back]')
+    ?.addEventListener('click', (event) => {
+      if (win.history.length > 1) {
+        event.preventDefault()
+        win.history.back()
+      }
+    })
+
   // Set by reloadWithConfirmation, from either this form or the banner.
   if (takeConfirmation(win)) {
     showConfirmation(doc)

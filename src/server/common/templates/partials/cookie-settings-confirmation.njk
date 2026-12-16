@@ -1,23 +1,34 @@
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
 {#
-  "You've set your cookie preferences" banner for the cookies page. It goes at
+  "Your cookie settings were saved" banner for the cookies page. It goes at
   the top of the main content, above the h1, where GOV.UK puts notification
   banners; cookie-settings.js reveals it and moves focus to it after the user saves
   a choice. disableAutoFocus stops GOV.UK Frontend focusing it on page load while
   it is still hidden: our script does that once it is shown.
+
+  The "go back" link is handled by cookie-settings.js, which goes back one step in
+  the browser history. Its href is only a fallback for when there's no page to go
+  back to, e.g. the cookies page was opened in a new tab.
 #}
 {% if googleAnalytics %}
   {% set confirmationHtml %}
     <h3 class="govuk-notification-banner__heading">
-      {{ layout.cookieSettings.confirmation }}
+      {{ layout.cookieSettings.confirmation.heading }}
     </h3>
+    <p class="govuk-body">{{ layout.cookieSettings.confirmation.body }}</p>
+    <p class="govuk-body">
+      <a class="govuk-notification-banner__link" href="/" data-cookie-settings-back>
+        {{- layout.cookieSettings.confirmation.back -}}
+      </a>
+    </p>
   {% endset %}
 
   <div data-cookie-settings-confirmation hidden tabindex="-1">
     {{
       govukNotificationBanner({
         type: "success",
+        titleText: layout.cookieSettings.confirmation.title,
         html: confirmationHtml,
         disableAutoFocus: true
       })

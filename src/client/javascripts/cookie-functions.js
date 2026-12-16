@@ -20,7 +20,7 @@ const ANALYTICS_COOKIE_PATTERN = /^(_ga($|_)|_gid$|_gat)/
 
 /*
  * sessionStorage key telling the cookies page, after a reload, to show its
- * "you've set your cookie preferences" confirmation.
+ * "your cookie settings were saved" confirmation.
  */
 const CONFIRMATION_STORAGE_KEY = 'cookie_preferences_saved'
 
