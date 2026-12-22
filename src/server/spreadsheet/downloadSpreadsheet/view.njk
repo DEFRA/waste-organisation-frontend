@@ -2,11 +2,11 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
 {% block content %}
-  {% if notPaidNotice %}
+  {% if serviceChargeNotice %}
     {{ appImportantBanner({
-      title: notPaidNotice.title,
-      heading: notPaidNotice.heading,
-      content: notPaidNotice.body
+      title: serviceChargeNotice.title,
+      heading: serviceChargeNotice.heading,
+      content: serviceChargeNotice.body
     }) }}
   {% endif %}
   <div class="govuk-grid-row">

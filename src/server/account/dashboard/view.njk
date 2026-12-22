@@ -92,6 +92,11 @@
                     <a href="{{ serviceChargeHref }}" class="govuk-link govuk-link--no-visited-state" data-testid="service-charge-pay-now-link">{{cards.serviceCharge.payNow}}</a>.
                   {% endif %}
                 </p>
+              {% elif paymentStatus.period %}
+                <p class="govuk-body govuk-!-margin-top-4 govuk-!-margin-bottom-0" data-testid="service-charge-period">
+                  {{ cards.serviceCharge.forPeriod(paymentStatus.period.start, paymentStatus.period.end) }}
+                  <a href="{{ serviceChargeHref }}" class="govuk-link govuk-link--no-visited-state" data-testid="service-charge-pay-now-link">{{cards.serviceCharge.payNow}}</a>
+                </p>
               {% endif %}
             </div>
           </div>

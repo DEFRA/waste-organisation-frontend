@@ -155,7 +155,7 @@ describe('#downloadSpreadsheetController', () => {
       payload: {
         organisation: {
           organisationId: 'orgid',
-          disableAfter: faker.date.future(),
+          disableAfter: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
           users: ['6310cc75-8c51-46cd-9fb2-93656667ca69'],
           paymentPeriods: []
         }
@@ -226,5 +226,76 @@ describe('#downloadSpreadsheetController', () => {
     expect(infoBanner.querySelector('.govuk-body').textContent).toEqual(
       expect.stringContaining(notPaidNotice.body)
     )
+  })
+
+  test('page shows the payment approaching notice in the month before the due date', async () => {
+    config.set('featureFlags.serviceCharge', true)
+    wreckGetMock.mockReturnValue({
+      payload: {
+        organisation: {
+          organisationId: 'orgid',
+          disableAfter: new Date(
+            Date.now() + 10 * 24 * 60 * 60 * 1000
+          ).toISOString(),
+          users: ['6310cc75-8c51-46cd-9fb2-93656667ca69'],
+          paymentPeriods: []
+        }
+      }
+    })
+
+    const { payload } = await server.inject({
+      method: 'GET',
+      url: paths.downloadSpreadsheet,
+      auth: {
+        strategy: 'session',
+        credentials
+      }
+    })
+
+    const { document } = new JSDOM(payload).window
+
+    const infoBanner = document.querySelector(
+      '[data-testid="app-important-banner"]'
+    )
+    expect(infoBanner).not.toBeNull()
+    expect(
+      infoBanner.querySelector('.govuk-notification-banner__heading')
+        .textContent
+    ).toEqual(
+      expect.stringContaining(
+        `Pay your annual service charge for ${organisationName} by `
+      )
+    )
+  })
+
+  test('page shows no notice when the next payment is more than a month away', async () => {
+    config.set('featureFlags.serviceCharge', true)
+    wreckGetMock.mockReturnValue({
+      payload: {
+        organisation: {
+          organisationId: 'orgid',
+          disableAfter: new Date(
+            Date.now() + 90 * 24 * 60 * 60 * 1000
+          ).toISOString(),
+          users: ['6310cc75-8c51-46cd-9fb2-93656667ca69'],
+          paymentPeriods: []
+        }
+      }
+    })
+
+    const { payload } = await server.inject({
+      method: 'GET',
+      url: paths.downloadSpreadsheet,
+      auth: {
+        strategy: 'session',
+        credentials
+      }
+    })
+
+    const { document } = new JSDOM(payload).window
+
+    expect(
+      document.querySelector('[data-testid="app-important-banner"]')
+    ).toBeNull()
   })
 })

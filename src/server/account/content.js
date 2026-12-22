@@ -17,7 +17,8 @@ export const account = {
             paymentDueTag: 'Payment due',
             paidTag: 'Paid',
             nextPaymentDue: 'Next payment due',
-            payNow: 'Pay Now'
+            forPeriod: (start, end) => `For period ${start} to ${end}.`,
+            payNow: 'Pay now'
           }
         }
       },
@@ -34,6 +35,8 @@ export const account = {
             paymentDueTag: 'Taliad yn ddyledus',
             paidTag: 'Wedi talu',
             nextPaymentDue: 'Taliad nesaf yn ddyledus ym mis',
+            forPeriod: (start, end) =>
+              `Ar gyfer y cyfnod rhwng ${start} a ${end}.`,
             payNow: 'Talu nawr'
           }
         }

@@ -3,7 +3,10 @@ import { paths, pathTo } from '../../../config/paths.js'
 import joi from 'joi'
 import { getPaymentStatus } from '../../common/helpers/govpay/paymentStatus.js'
 import { account } from '../content.js'
-import { serviceCharge } from '../../serviceCharge/content.js'
+import {
+  getOrganisation,
+  getServiceChargeNotice
+} from '../../serviceCharge/notice.js'
 const flashMessage = 'isNextActionError'
 
 export const nextActionController = {
@@ -13,8 +16,7 @@ export const nextActionController = {
         extraAuthOrigins: request.authProviderEndpoints
       }
 
-      const { id, currentOrganisationId, currentOrganisationName } =
-        request.auth.credentials
+      const { currentOrganisationName } = request.auth.credentials
 
       const pageContent = account.nextAction(request, currentOrganisationName)
 
@@ -29,22 +31,16 @@ export const nextActionController = {
 
       const isServiceChargeEnabled = config.get('featureFlags.serviceCharge')
 
-      let notPaidNotice
+      let serviceChargeNotice
 
       if (isServiceChargeEnabled) {
-        const organisation = await request.backendApi.getOrganisation(
-          id,
-          currentOrganisationId
-        )
+        const organisation = await getOrganisation(request)
         const now = new Date(request?.info?.received)
         const paymentStatus = getPaymentStatus(organisation, now)
         if (paymentStatus.disabled) {
           pageQuestions = pageContent.questionsNotPaid
-          notPaidNotice = serviceCharge.notPaidNotice(
-            request,
-            currentOrganisationName
-          )
         }
+        serviceChargeNotice = await getServiceChargeNotice(request)
       }
 
       const questions = Object.entries(pageQuestions).map((question) => {
@@ -76,7 +72,7 @@ export const nextActionController = {
         questions,
         error: errorContent,
         backLink: paths.account,
-        notPaidNotice
+        serviceChargeNotice
       })
     }
   },

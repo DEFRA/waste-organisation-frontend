@@ -2,6 +2,7 @@ import { config } from '../../../config/config.js'
 import { paths } from '../../../config/paths.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
 import { spreadsheet } from '../content.js'
+import { getServiceChargeNotice } from '../../serviceCharge/notice.js'
 import {
   initiateUpload,
   createCallbackHandler
@@ -42,7 +43,10 @@ export const beginUpload = {
       extraAuthOrigins: origin
     }
 
+    const serviceChargeNotice = await getServiceChargeNotice(request)
+
     return h.view('spreadsheet/create/begin-upload', {
+      serviceChargeNotice,
       pageTitle: pageContent.heading.text,
       heading: pageContent.heading,
       action: {
