@@ -1,6 +1,7 @@
 import { beforeAll, afterAll, describe, expect } from 'vitest'
 import {
   initialiseServer,
+  wreckGetMock,
   wreckPostMock,
   wreckPutMock
 } from '../../../test-utils/initialise-server.js'
@@ -256,4 +257,75 @@ describe('spreadsheet upload controller', () => {
     })
     expect(statusCode).toBe(502)
   })
+
+  test.each([
+    ['is less than a month away', 10, true],
+    ['is more than a month away', 90, false]
+  ])(
+    'upload page shows the payment approaching notice when the due date %s',
+    async (_, days, shown) => {
+      const initialFlag = config.get('featureFlags.serviceCharge')
+      config.set('featureFlags.serviceCharge', true)
+      const credentials = await setupAuthedUserSession(server)
+      credentials.currentOrganisationId = 'abc-123'
+      credentials.currentOrganisationName = 'ORG NAME'
+      wreckPostMock.mockReturnValue({
+        payload: { uploadUrl: 'http://example.com/test' }
+      })
+      wreckGetMock.mockReturnValue({
+        payload: {
+          organisation: {
+            organisationId: 'orgid',
+            disableAfter: new Date(
+              Date.now() + days * 24 * 60 * 60 * 1000
+            ).toISOString(),
+            users: ['6310cc75-8c51-46cd-9fb2-93656667ca69'],
+            paymentPeriods: []
+          },
+          apiCodes: [
+            {
+              code: 'f81e62f4-3875-488f-bbe3-3cb0be5fde5b',
+              name: 'API Code 1',
+              isDisabled: false
+            }
+          ]
+        }
+      })
+
+      let payload
+      try {
+        ;({ payload } = await server.inject({
+          method: 'GET',
+          url: pathTo(paths.spreadsheetUpload, {
+            organisationId: credentials.currentOrganisationId
+          }),
+          auth: {
+            strategy: 'session',
+            credentials
+          }
+        }))
+      } finally {
+        config.set('featureFlags.serviceCharge', initialFlag)
+      }
+
+      const { document } = new JSDOM(payload).window
+      const infoBanner = document.querySelector(
+        '[data-testid="app-important-banner"]'
+      )
+
+      if (shown) {
+        expect(infoBanner).not.toBeNull()
+        expect(
+          infoBanner.querySelector('.govuk-notification-banner__heading')
+            .textContent
+        ).toEqual(
+          expect.stringContaining(
+            `Pay your annual service charge for ORG NAME by `
+          )
+        )
+      } else {
+        expect(infoBanner).toBeNull()
+      }
+    }
+  )
 })

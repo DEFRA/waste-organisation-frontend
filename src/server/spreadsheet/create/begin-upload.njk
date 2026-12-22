@@ -3,6 +3,13 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
 {% block content %}
+  {% if serviceChargeNotice %}
+    {{ appImportantBanner({
+      title: serviceChargeNotice.title,
+      heading: serviceChargeNotice.heading,
+      content: serviceChargeNotice.body
+    }) }}
+  {% endif %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <form action="{{ action.link }}" method="POST" enctype="multipart/form-data">

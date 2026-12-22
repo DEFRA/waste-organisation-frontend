@@ -5,6 +5,13 @@
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
 {% block content %}
+  {% if serviceChargeNotice %}
+    {{ appImportantBanner({
+      title: serviceChargeNotice.title,
+      heading: serviceChargeNotice.heading,
+      content: serviceChargeNotice.body
+    }) }}
+  {% endif %}
   <div class="govuk-grid-row">
     {% if disabledSuccessMessage %}
       <div class="govuk-grid-column-two-thirds">

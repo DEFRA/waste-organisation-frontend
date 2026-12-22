@@ -152,7 +152,7 @@ describe('#accountController', () => {
       payload: {
         organisation: {
           organisationId: 'orgid',
-          disableAfter: faker.date.future(),
+          disableAfter: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
           users: ['6310cc75-8c51-46cd-9fb2-93656667ca69'],
           paymentPeriods: []
         }
@@ -221,6 +221,141 @@ describe('#accountController', () => {
 
     expect(infoBanner.querySelector('.govuk-body').textContent).toEqual(
       expect.stringContaining(notPaidNotice.body)
+    )
+  })
+
+  test.each([
+    ['exactly one month away', '2026-10-01T00:00:00.000Z'],
+    ['two months away', '2026-11-01T00:00:00.000Z'],
+    ['a year away', '2027-09-01T00:00:00.000Z']
+  ])(
+    'page does not show a payment notice when the due date is %s',
+    async (_, disableAfter) => {
+      /* This file's clock is fixed at 1 September 2026. */
+      wreckGetMock.mockReturnValue({
+        payload: {
+          organisation: {
+            organisationId: 'orgid',
+            disableAfter,
+            users: ['6310cc75-8c51-46cd-9fb2-93656667ca69'],
+            paymentPeriods: []
+          }
+        }
+      })
+
+      const { payload } = await server.inject({
+        method: 'GET',
+        url: paths.account,
+        auth: {
+          strategy: 'session',
+          credentials
+        }
+      })
+
+      const { document } = new JSDOM(payload, { url: 'http://localhost' })
+        .window
+
+      expect(
+        document.querySelector('[data-testid="app-important-banner"]')
+      ).toBeNull()
+    }
+  )
+
+  test('page shows the payment approaching notice in the month before the due date', async () => {
+    const dueDate = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)
+    wreckGetMock.mockReturnValue({
+      payload: {
+        organisation: {
+          organisationId: 'orgid',
+          disableAfter: dueDate.toISOString(),
+          users: ['6310cc75-8c51-46cd-9fb2-93656667ca69'],
+          paymentPeriods: []
+        }
+      }
+    })
+
+    const { payload } = await server.inject({
+      method: 'GET',
+      url: paths.account,
+      auth: {
+        strategy: 'session',
+        credentials
+      }
+    })
+
+    const { document } = new JSDOM(payload, { url: 'http://localhost' }).window
+
+    const infoBanner = document.querySelector(
+      '[data-testid="app-important-banner"]'
+    )
+    expect(infoBanner).not.toBeNull()
+    const heading = infoBanner.querySelector(
+      '.govuk-notification-banner__heading'
+    ).textContent
+    expect(heading).toEqual(
+      expect.stringContaining(
+        `Pay your annual service charge for ${credentials.currentOrganisationName} by `
+      )
+    )
+    expect(heading).toEqual(
+      expect.stringContaining('so you can keep reporting waste movements.')
+    )
+  })
+
+  test('overdue panel shows the period to pay for with a pay now link', async () => {
+    wreckGetMock.mockReturnValue({
+      payload: {
+        organisation: {
+          organisationId: 'orgid',
+          disableAfter: '2027-01-31T00:00:00.000Z',
+          users: ['6310cc75-8c51-46cd-9fb2-93656667ca69'],
+          paymentPeriods: [
+            {
+              from: '2027-01-31T00:00:00.000Z',
+              to: '2028-01-31T00:00:00.000Z',
+              priceInPence: 4000
+            }
+          ]
+        }
+      }
+    })
+
+    /* The file's clock is fixed at 1 September 2026; move it past the due date for this request only. */
+    vi.setSystemTime(new Date('2027-02-10T00:00:00.000Z'))
+    let payload
+    try {
+      ;({ payload } = await server.inject({
+        method: 'GET',
+        url: paths.account,
+        auth: {
+          strategy: 'session',
+          credentials
+        }
+      }))
+    } finally {
+      vi.setSystemTime(new Date('2026-09-01T00:00:00.000Z'))
+    }
+
+    const { document } = new JSDOM(payload, { url: 'http://localhost' }).window
+
+    const period = document.querySelector(
+      '[data-testid="service-charge-period"]'
+    )
+    expect(period.textContent.replace(/\s+/g, ' ').trim()).toBe(
+      'For period January 2027 to January 2028. Pay now'
+    )
+    expect(
+      period
+        .querySelector('[data-testid="service-charge-pay-now-link"]')
+        .getAttribute('href')
+    ).toBe(paths.serviceCharge)
+    expect(
+      document.querySelector('[data-testid="service-charge-important-notice"]')
+        .textContent
+    ).toEqual(
+      expect.stringContaining(
+        `Pay your annual service charge for ${credentials.currentOrganisationName} so you can report waste movements.`
+      )
     )
   })
 

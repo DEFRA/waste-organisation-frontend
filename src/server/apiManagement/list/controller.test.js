@@ -8,6 +8,7 @@ import { JSDOM } from 'jsdom'
 import { apiManagement } from '../content'
 import { apiManagementController } from './controller'
 import { setupAuthedUserSession } from '../../../test-utils/session-helper'
+import { config } from '../../../config/config.js'
 
 describe('apiList', () => {
   let server
@@ -376,4 +377,70 @@ describe('apiList', () => {
     expect(request.backendApi.createApiCodes).toHaveBeenCalled()
     expect(result).toEqual({ myTestRedirect: paths.apiList })
   })
+
+  test.each([
+    ['is less than a month away', 10, true],
+    ['is more than a month away', 90, false]
+  ])(
+    'payment approaching notice when the due date %s',
+    async (_, days, shown) => {
+      const initialFlag = config.get('featureFlags.serviceCharge')
+      config.set('featureFlags.serviceCharge', true)
+      const credentials = await setupAuthedUserSession(server)
+      credentials.currentOrganisationName = organisationName
+      credentials.currentOrganisationId = organisationId
+      wreckGetMock.mockReturnValue({
+        payload: {
+          organisation: {
+            organisationId: 'orgid',
+            disableAfter: new Date(
+              Date.now() + days * 24 * 60 * 60 * 1000
+            ).toISOString(),
+            users: ['6310cc75-8c51-46cd-9fb2-93656667ca69'],
+            paymentPeriods: []
+          },
+          apiCodes: [
+            {
+              code: 'f81e62f4-3875-488f-bbe3-3cb0be5fde5b',
+              name: 'API Code 1',
+              isDisabled: false
+            }
+          ]
+        }
+      })
+
+      let payload
+      try {
+        ;({ payload } = await server.inject({
+          method: 'GET',
+          url: paths.apiList,
+          auth: {
+            strategy: 'session',
+            credentials
+          }
+        }))
+      } finally {
+        config.set('featureFlags.serviceCharge', initialFlag)
+      }
+
+      const { document } = new JSDOM(payload).window
+      const infoBanner = document.querySelector(
+        '[data-testid="app-important-banner"]'
+      )
+
+      if (shown) {
+        expect(infoBanner).not.toBeNull()
+        expect(
+          infoBanner.querySelector('.govuk-notification-banner__heading')
+            .textContent
+        ).toEqual(
+          expect.stringContaining(
+            `Pay your annual service charge for ${organisationName} by `
+          )
+        )
+      } else {
+        expect(infoBanner).toBeNull()
+      }
+    }
+  )
 })

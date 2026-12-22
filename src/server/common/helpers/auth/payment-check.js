@@ -1,6 +1,7 @@
 import { config } from '../../../../config/config.js'
 import { paths } from '../../../../config/paths.js'
 import { getPaymentStatus } from '../govpay/paymentStatus.js'
+import { getOrganisation } from '../../../serviceCharge/notice.js'
 
 export async function paymentCheck(request, h) {
   const isServiceChargeEnabled = config.get('featureFlags.serviceCharge')
@@ -9,12 +10,7 @@ export async function paymentCheck(request, h) {
     return h.continue
   }
 
-  const { id, currentOrganisationId } = request.auth.credentials
-
-  const organisation = await request.backendApi.getOrganisation(
-    id,
-    currentOrganisationId
-  )
+  const organisation = await getOrganisation(request)
   const now = new Date(request?.info?.received)
   const paymentStatus = getPaymentStatus(organisation, now)
 

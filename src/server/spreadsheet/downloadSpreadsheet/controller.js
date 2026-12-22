@@ -1,46 +1,26 @@
 import { config } from '../../../config/config.js'
 import { paths } from '../../../config/paths.js'
-import { getPaymentStatus } from '../../common/helpers/govpay/paymentStatus.js'
 import { spreadsheet } from '../content.js'
-import { serviceCharge } from '../../serviceCharge/content.js'
+import { getServiceChargeNotice } from '../../serviceCharge/notice.js'
 
 const templateFileUrl = `${config.get('assetPath')}/receipt-of-waste-template-v1.1.xlsx`
 
 export const downloadSpreadsheetController = {
   async handler(request, h) {
-    const { id, currentOrganisationId, currentOrganisationName } =
-      request.auth.credentials
+    const { currentOrganisationName } = request.auth.credentials
 
     const pageContent = spreadsheet.downloadSpreadsheet(
       request,
       currentOrganisationName
     )
 
-    const isServiceChargeEnabled = config.get('featureFlags.serviceCharge')
-
-    let notPaidNotice
-
-    if (isServiceChargeEnabled) {
-      const organisation = await request.backendApi.getOrganisation(
-        id,
-        currentOrganisationId
-      )
-      const now = new Date(request?.info?.received)
-      const paymentStatus = getPaymentStatus(organisation, now)
-
-      if (paymentStatus.disabled) {
-        notPaidNotice = serviceCharge.notPaidNotice(
-          request,
-          currentOrganisationName
-        )
-      }
-    }
+    const serviceChargeNotice = await getServiceChargeNotice(request)
 
     return h.view('spreadsheet/downloadSpreadsheet/view', {
       pageTitle: pageContent.title,
       heading: pageContent.heading,
       body: pageContent.body,
-      notPaidNotice,
+      serviceChargeNotice,
       downloadButton: {
         text: pageContent.downloadButton,
         href: templateFileUrl,

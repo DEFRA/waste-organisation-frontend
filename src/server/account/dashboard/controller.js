@@ -2,19 +2,18 @@ import { config } from '../../../config/config.js'
 import { paths } from '../../../config/paths.js'
 import { getPaymentStatus } from '../../common/helpers/govpay/paymentStatus.js'
 import { account } from '../content.js'
-import { serviceCharge } from '../../serviceCharge/content.js'
+import {
+  getOrganisation,
+  getServiceChargeNotice
+} from '../../serviceCharge/notice.js'
 
 export const accountController = {
   async handler(request, h) {
     const isServiceChargeEnabled = config.get('featureFlags.serviceCharge')
 
-    const { id, currentOrganisationId, currentOrganisationName } =
-      request.auth.credentials
+    const { currentOrganisationName } = request.auth.credentials
 
-    const organisation = await request.backendApi.getOrganisation(
-      id,
-      currentOrganisationId
-    )
+    const organisation = await getOrganisation(request)
 
     const pageContent = account.account(request, currentOrganisationName)
 
@@ -24,13 +23,7 @@ export const accountController = {
       pageContent.cards.serviceCharge,
       request.locale
     )
-    let importantNotice
-    if (paymentStatus.disabled) {
-      importantNotice = serviceCharge.notPaidNotice(
-        request,
-        currentOrganisationName
-      )
-    }
+    let importantNotice = await getServiceChargeNotice(request)
 
     const [flashMessage] = request.yar.flash('infoMessage')
 

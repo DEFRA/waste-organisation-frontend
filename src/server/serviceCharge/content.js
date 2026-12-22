@@ -9,16 +9,29 @@ const formatPounds = (amountInPence) =>
 
 /* v8 ignore next */
 export const serviceCharge = {
+  dueSoonNotice: (request, organisationName, dueDate) =>
+    getContentForLanguage(request, {
+      en: {
+        title: 'Important',
+        heading: `Pay your annual service charge for ${organisationName || '[Waste receiving organisation or business name]'} by ${dueDate} so you can keep reporting waste movements.`,
+        body: 'If you need help or have a question about the service charge, call 03000 203 781.'
+      },
+      cy: {
+        title: 'Pwysig',
+        heading: `Talwch eich tâl gwasanaeth blynyddol ar gyfer ${organisationName || '[Waste receiving organisation or business name]'} erbyn ${dueDate} er mwyn i chi allu parhau i roi gwybod am symudiadau gwastraff.`,
+        body: 'Os oes angen help arnoch neu os oes gennych gwestiwn am y tâl gwasanaeth, ffoniwch 03000 203 781.'
+      }
+    }),
   notPaidNotice: (request, organisationName) =>
     getContentForLanguage(request, {
       en: {
         title: 'Important',
-        heading: `You need to pay your annual service charge for ${organisationName || '[Waste receiving organisation or business name]'} before you can report your waste movements.`,
+        heading: `Pay your annual service charge for ${organisationName || '[Waste receiving organisation or business name]'} so you can report waste movements.`,
         body: 'If you need help or have a question about service charge, call 03000 203 781'
       },
       cy: {
         title: 'Pwysig',
-        heading: `Mae angen ichi dalu'ch tâl gwasanaeth blynyddol ar gyfer ${organisationName || '[Waste receiving organisation or business name]'} cyn y gallwch roi gwybod am eich symudiadau.`,
+        heading: `Talu eich tâl gwasanaeth blynyddol ar gyfer ${organisationName || '[Waste receiving organisation or business name]'} er mwyn i chi allu rhoi gwybod am symudiadau gwastraff.`,
         body: 'Os oes arnoch angen help neu os oes gennych gwestiwn am y tâl gwasanaeth, ffoniwch 03000 203 781.'
       }
     }),

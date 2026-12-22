@@ -71,6 +71,9 @@ services:
     depends_on:
       redis:
         condition: service_started
+    env_file:
+      - path: 'compose/personal-settings.env'
+        required: false
     environment:
       PORT: 3200
       NODE_ENV: development

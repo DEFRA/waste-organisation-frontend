@@ -1,5 +1,6 @@
 import { paths, pathTo } from '../../../config/paths.js'
 import { apiManagement } from '../content.js'
+import { getServiceChargeNotice } from '../../serviceCharge/notice.js'
 import crypto from 'node:crypto'
 
 const flashDisabledMessage = 'disabledSuccessful'
@@ -42,7 +43,10 @@ export const apiManagementController = {
       const enabledApiCodes = apiCodes.filter((apiCode) => !apiCode.isDisabled)
       const disabledApiCodes = apiCodes.filter((apiCode) => apiCode.isDisabled)
 
+      const serviceChargeNotice = await getServiceChargeNotice(request)
+
       return h.view('apiManagement/list/view', {
+        serviceChargeNotice,
         pageTitle: pageContent.title,
         heading: pageContent.heading,
         backLink: paths.nextAction,
